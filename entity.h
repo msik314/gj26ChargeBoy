@@ -1,7 +1,9 @@
 #ifndef ENTITY_H
 #define ENTITY_H
-
 #include "fxmath.h"
+
+#define ENTITY_MAX_COUNT (16)
+#define ENTITY_MAX_SIZE (32)
 
 struct Entity
 {
@@ -12,5 +14,13 @@ struct Entity
   uint8_t grounded:1;
   uint8_t exhausted:1;
 };
+
+struct EntitySlot : Entity
+{
+  uint8_t buffer[ENTITY_MAX_SIZE - sizeof(Entity)]; 
+};
+
+Entity* entityAlloc();
+void entityKill(Entity* e);
 
 #endif

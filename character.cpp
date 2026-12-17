@@ -4,7 +4,7 @@
 
 void initCharacter(Character* c)
 {
-  c->pos = (Vec2){ fx(64), fx(160) };
+  c->pos = (Vec2){ fx(64), fx(96) };
   c->vel = (Vec2){ fx(), fx() };
   c->chargeBack = 0;
   c->chargeDown = 0;
@@ -18,7 +18,7 @@ void initCharacter(Character* c)
   c->exhausted = 1;
 }
 
-#define GROUND_HEIGHT (fx(240))
+#define GROUND_HEIGHT (fx(112))
 
 void updateCharacter(Character* c)
 {
