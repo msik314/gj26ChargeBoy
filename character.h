@@ -1,6 +1,7 @@
 #ifndef CHARACTER_H
 #define CHARACTER_H
 #include "fxmath.h"
+#include "entity.h"
 
 enum
 {
@@ -30,21 +31,14 @@ enum
 #define PLAYER_DP_SPEED_V (0x0010)
 #define PLAYER_DP_TIME (16)
 
-struct Character
+struct Character : Entity
 {
-  Vec2 pos;
-  Vec2 vel;
   uint8_t chargeBack;
   uint8_t chargeDown;
   uint8_t cResetBack;
   uint8_t cResetDown;
-
   uint8_t slide;
   uint8_t dp;
-  uint8_t initialized:1;
-  uint8_t facing:1;
-  uint8_t grounded:1;
-  uint8_t freeFall:1;
 };
 
 void initCharacter(Character* c);

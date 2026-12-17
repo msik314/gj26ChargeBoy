@@ -33,6 +33,11 @@ static inline constexpr Fx16 clamp(Fx16 x, Fx16 low, Fx16 high)
   return min(max(x, low), high);
 }
 
+static inline Fx16 sign(Fx16 x)
+{
+  return ((x > FX0) - (x < FX0)) << 4;
+}
+
 struct Vec2
 {
   Fx16 x;

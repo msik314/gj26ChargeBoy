@@ -4,7 +4,7 @@
 
 void initCharacter(Character* c)
 {
-  c->pos = (Vec2){ fx(64), fx(32) };
+  c->pos = (Vec2){ fx(64), fx(160) };
   c->vel = (Vec2){ fx(), fx() };
   c->chargeBack = 0;
   c->chargeDown = 0;
@@ -15,10 +15,10 @@ void initCharacter(Character* c)
   c->initialized = 1;
   c->facing = FACING_RIGHT;
   c->grounded = 0;
-  c->freeFall = 1;
+  c->exhausted = 1;
 }
 
-#define GROUND_HEIGHT (fx(48))
+#define GROUND_HEIGHT (fx(240))
 
 void updateCharacter(Character* c)
 {
@@ -87,6 +87,7 @@ void updateCharacter(Character* c)
     c->vel.y = -PLAYER_DP_SPEED_V;
     --(c->dp);
     c->slide = 0;
+    c->exhausted = 1;
   }
   else if (c->slide > 0)
   {
@@ -95,12 +96,12 @@ void updateCharacter(Character* c)
   }
   else
   {
-    if ((!downPressed || !c->grounded) && !c->freeFall && inp)
+    if ((!downPressed || !c->grounded) && !c->exhausted && inp)
     {
       c->facing = inp < 0;
       accel.x = mul(fx(inp), c->grounded ? PLAYER_ACCEL : mul(PLAYER_AIR_MOD, PLAYER_ACCEL));
     }
-    else
+    else if (!c->exhausted)
     {
       accel.x = clamp(-c->vel.x, -PLAYER_DRAG, PLAYER_DRAG);
     }
@@ -115,14 +116,14 @@ void updateCharacter(Character* c)
   {
     c->pos.y = GROUND_HEIGHT - PLAYER_HALF_SIZE;
     c->vel.y = FX0;
-    c->freeFall = 0;
+    c->exhausted = 0;
   }
 }
 
 void drawCharacter(Character* c)
 {
-  int16_t left = i(c->pos.x) - 4;
-  int16_t top = i(c->pos.y) - 4;
+  int16_t left = i(c->pos.x - gCam.x - PLAYER_HALF_SIZE + CAMERA_HALF_WIDTH_FX);
+  int16_t top = i(c->pos.y - gCam.y - PLAYER_HALF_SIZE + CAMERA_HALF_HEIGHT_FX);
   if (c->slide > 0)
   {
     gAb.drawBitmap(left, top, (c->facing == FACING_LEFT) ? sprChSlideLeft : sprChSlide, 8, 8, WHITE);
