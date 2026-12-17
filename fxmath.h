@@ -1,30 +1,31 @@
 #ifndef FXMATH_H
 #define FXMATH_H
 
+// 12.4 fixed point
 typedef int16_t Fx16;
 
 #define FX0 (0x0)
-#define FX1 (0x0100)
-#define FXHALF (0x0080)
+#define FX1 (0x0010)
+#define FXHALF (0x0008)
 
 static inline constexpr Fx16 mul(Fx16 a, Fx16 b)
 {
-  return (Fx16)((((int32_t)a * (int32_t)b) >> 8) & 0xffff);
+  return (Fx16)((((int32_t)a * (int32_t)b) >> 4) & 0xffff);
 }
 
 static inline constexpr Fx16 dv(Fx16 a, Fx16 b)
 {
-  return (Fx16)(((((int32_t)a << 8) / (int32_t)b) >> 8) & 0xffff);
+  return (Fx16)(((((int32_t)a << 4) / (int32_t)b) >> 4) & 0xffff);
 }
 
 static inline constexpr Fx16 fx(int16_t whole = 0, uint16_t frac = 0)
 {
-  return whole >= 0 ? (whole << 8) | (frac & 0xff) : -((-whole << 8) | (frac & 0xff));
+  return whole >= 0 ? (whole << 4) | (frac & 0x0f) : -((-whole << 4) | (frac & 0x0f));
 }
 
 static inline constexpr int16_t i(Fx16 x)
 {
-  return (x < 0 ? -(-x >> 8) : x >> 8) & 0xffff;
+  return x < 0 ? -(-x >> 4) : x >> 4;
 }
 
 static inline constexpr Fx16 clamp(Fx16 x, Fx16 low, Fx16 high)

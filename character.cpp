@@ -6,49 +6,117 @@ void initCharacter(Character* c)
 {
   c->pos = (Vec2){ fx(64), fx(32) };
   c->vel = (Vec2){ fx(), fx() };
+  c->chargeBack = 0;
+  c->chargeDown = 0;
+  c->cResetBack = 0;
+  c->cResetDown = 0;
+
+  c->slide = 0;
+  c->initialized = 1;
+  c->facing = FACING_RIGHT;
+  c->grounded = 0;
+  c->freeFall = 1;
 }
+
+#define GROUND_HEIGHT (fx(48))
 
 void updateCharacter(Character* c)
 {
-  // DEBUG
-  if (gAb.justPressed(A_BUTTON))
-  {
-    c->pos = (Vec2){ fx(64), fx(32) };
-  }
-
   // INPUT/STATE
-  Vec2 accel = { FX0, FX0 };
+  int16_t inp = gAb.anyPressed(RIGHT_BUTTON) - gAb.anyPressed(LEFT_BUTTON);
   bool downPressed = gAb.anyPressed(DOWN_BUTTON);
-  if (c->grounded && downPressed && gAb.justPressed(B_BUTTON))
+  bool backPressed = inp && (inp < 0) != c->facing;
+  bool forwardPressed = inp && (inp < 0) == c->facing;
+  bool upPressed = gAb.anyPressed(UP_BUTTON);
+  
+  if (downPressed)
   {
-    c->slide = PLAYER_SLIDE_TIME;
+    c->chargeDown = min(c->chargeDown + 1, PLAYER_CHARGE);
+    c->cResetDown = 0;
+  }
+  else if(c->chargeDown && ++(c->cResetDown) >= PLAYER_CHARGE_RESET)
+  {
+    c->chargeDown = 0;
+    c->cResetDown = 0;
   }
 
-  if (c->slide > 0)
+  if (backPressed)
+  {
+    c->chargeBack = min(c->chargeBack + 1, PLAYER_CHARGE);
+    c->cResetBack = 0;
+  }
+  else if(c->chargeBack && ++(c->cResetBack) >= PLAYER_CHARGE_RESET)
+  {
+    c->chargeBack = 0;
+    c->cResetBack = 0;
+  }
+
+  Vec2 accel = { FX0, FX0 };
+  if (c->chargeBack >= PLAYER_CHARGE && forwardPressed && !backPressed && gAb.justPressed(B_BUTTON))
+  {
+    // Sonic BOOM!!!
+    c->chargeBack = 0;
+    c->cResetBack = 0;
+  }
+  else if (c->chargeDown >= PLAYER_CHARGE && upPressed && !downPressed && gAb.justPressed(B_BUTTON))
+  {
+    c->dp = PLAYER_DP_TIME;
+    c->chargeDown = 0;
+    c->cResetDown = 0;
+  }
+  else if (c->grounded)
+  {
+    if(gAb.justPressed(A_BUTTON))
+    {
+      c->vel.y -= PLAYER_JUMP;
+      c->slide = 0;
+    }
+    if(downPressed && gAb.justPressed(B_BUTTON))
+    {
+      c->slide = PLAYER_SLIDE_TIME;
+    }
+  }
+  else
+  {
+    accel.y = gAb.anyPressed(A_BUTTON) ? mul(FXHALF, PLAYER_GRAVITY) : PLAYER_GRAVITY;
+  }
+
+  if (c->dp > 0)
+  {
+    c->vel.x = (c->facing == FACING_LEFT) ? -PLAYER_DP_SPEED_H : PLAYER_DP_SPEED_H;
+    c->vel.y = -PLAYER_DP_SPEED_V;
+    --(c->dp);
+    c->slide = 0;
+  }
+  else if (c->slide > 0)
   {
     c->vel.x = (c->facing == FACING_LEFT) ? -PLAYER_SLIDE_SPEED : PLAYER_SLIDE_SPEED;
     --(c->slide);
   }
   else
   {
-    int16_t inp = downPressed ? 0 : gAb.anyPressed(RIGHT_BUTTON) - gAb.anyPressed(LEFT_BUTTON);
-    if (inp)
+    if ((!downPressed || !c->grounded) && !c->freeFall && inp)
     {
       c->facing = inp < 0;
       accel.x = mul(fx(inp), c->grounded ? PLAYER_ACCEL : mul(PLAYER_AIR_MOD, PLAYER_ACCEL));
     }
     else
     {
-      accel.x = c->grounded ?
-        clamp(-c->vel.x, -PLAYER_DRAG, PLAYER_DRAG) :
-        clamp(-c->vel.x, -mul(PLAYER_AIR_MOD, PLAYER_DRAG), mul(PLAYER_AIR_MOD, PLAYER_DRAG));
+      accel.x = clamp(-c->vel.x, -PLAYER_DRAG, PLAYER_DRAG);
     }
   }
   
   // PHYSICS
   c->pos += c->vel + (FXHALF * accel);
   c->vel.x = clamp(c->vel.x + accel.x, -PLAYER_SPEED, PLAYER_SPEED);
-  c->grounded = true;
+  c->vel.y = min(c->vel.y + accel.y, PLAYER_V_TERM);
+  c->grounded = c->pos.y + PLAYER_HALF_SIZE >= GROUND_HEIGHT;
+  if (c->grounded)
+  {
+    c->pos.y = GROUND_HEIGHT - PLAYER_HALF_SIZE;
+    c->vel.y = FX0;
+    c->freeFall = 0;
+  }
 }
 
 void drawCharacter(Character* c)
