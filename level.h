@@ -4,10 +4,9 @@
 #include <ArduboyFX.h>
 #include "fxmath.h"
 
-#define LEVEL_HEIGHT (128)
-#define WINDOW_WIDTH (256)
-#define TILED_WIDTH (32)
 #define TILED_HEIGHT (16)
+#define TILED_DRAW_WIDTH (16)
+#define TILED_DRAW_HEIGHT (8)
 
 enum Tile : uint8_t
 {
@@ -19,16 +18,13 @@ enum Tile : uint8_t
 
 struct Level
 {
-  uint24_t geoPtr;
+  uint8_t* data;
   uint16_t numColumns;
-  Vec2 origin;
   Vec2 playerSpawn;
   Vec2 cameraSpawn;
 };
 
-void levelLoad(Level* level, uint24_t address);
-void levelFill(const Level* level, uint16_t dataColumn);
-void levelFillColumn(const Level* level, uint16_t dataColumn, uint16_t bufferColumn);
-Tile levelGetTile(uint16_t x, uint16_t y);
+Tile levelGetTile(const Level* level, int16_t column, uint16_t row);
+void drawLevel(const Level* level);
 
 #endif
