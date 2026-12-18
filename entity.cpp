@@ -18,9 +18,10 @@ static inline int16_t fls(uint16_t x)
 Entity* entityAlloc()
 {
   int16_t freeSlot = fls(~entityAlive);
+  Serial.println(freeSlot);
   if (freeSlot >= 0)
   {
-    entityAlive &= ~(1 << freeSlot);
+    entityAlive |= (1 << freeSlot);
     return (Entity*)&entityPool[freeSlot];
   }
   return NULL;
@@ -33,6 +34,6 @@ void entityKill(Entity* e)
   ptrdiff_t idx = (EntitySlot*)e - entityPool;
   if (idx >= 0 && idx < 16)
   {
-    entityAlive |= 1 << idx;
+    entityAlive &= ~(1 << idx);
   }
 }

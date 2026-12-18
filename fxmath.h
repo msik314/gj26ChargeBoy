@@ -1,5 +1,6 @@
 #ifndef FXMATH_H
 #define FXMATH_H
+#include <Arduino.h>
 
 // 12.4 fixed point
 typedef int16_t Fx16;

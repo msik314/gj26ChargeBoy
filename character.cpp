@@ -2,9 +2,11 @@
 #include "character.h"
 #include "chSprites.hpp"
 #include "level.h"
+#include "bullet.h"
 
 void initCharacter(Character* c)
 {
+  c->type = TYPE_CHARACTER;
   c->pos = (Vec2){ fx(64), fx(96) };
   c->vel = (Vec2){ fx(), fx() };
   c->chargeBack = 0;
@@ -60,7 +62,9 @@ void updateCharacter(Character* c)
   Vec2 accel = { FX0, FX0 };
   if (c->chargeBack >= PLAYER_CHARGE && forwardPressed && !backPressed && gAb.justPressed(B_BUTTON))
   {
-    // Sonic BOOM!!!
+    Fx16 off = (c->facing == FACING_RIGHT) ? PLAYER_HALF_SIZE : -PLAYER_HALF_SIZE;
+    createBullet(c->pos + (Vec2){ off, FX0 }, c->facing);
+
     c->chargeBack = 0;
     c->cResetBack = 0;
   }
@@ -177,8 +181,6 @@ void updateCharacter(Character* c)
   {
     c->exhausted = 0;
   }
-  gAb.print("    ");
-  gAb.print(grounded);
 }
 
 void drawCharacter(Character* c)
