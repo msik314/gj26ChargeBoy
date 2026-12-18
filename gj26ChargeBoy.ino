@@ -1,5 +1,4 @@
 #include <Arduboy2.h>
-#include <ArduboyFX.h>
 #include "globals.h"
 #include "fxmath.h"
 #include "entity.h"
@@ -93,5 +92,5 @@ void loop()
 
   drawCharacter(&player);
 
-  FX::display(CLEAR_BUFFER);
+  gAb.display(CLEAR_BUFFER);
 }

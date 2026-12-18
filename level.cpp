@@ -1,7 +1,6 @@
 #include "level.h"
 
 #include <Arduboy2.h>
-#include <ArduboyFX.h>
 #include "globals.h"
 #include "fxmath.h"
 #include "camera.h"

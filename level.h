@@ -1,7 +1,6 @@
 #ifndef LEVEL_H
 #define LEVEL_H
-#include <Arduboy2.h>
-#include <ArduboyFX.h>
+#include <Arduboy2.h>#include <ArduboyFX.h>
 #include "fxmath.h"
 
 #define TILED_HEIGHT (16)
