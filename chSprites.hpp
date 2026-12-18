@@ -45,3 +45,31 @@ PROGMEM const uint8_t sprChSlideLeft[8] =
   0b11100000,
   0b10000000
 };
+
+PROGMEM const uint8_t sprDP[8] = 
+{
+  0b00000000,
+  0b00001000,
+  0b00000110,
+  0b00000011,
+  0b00000011,
+  0b00000110,
+  0b00001000,
+  0b00000000
+};
+
+PROGMEM const uint8_t sprPunch[4] = 
+{
+  0b01000010,
+  0b00100100,
+  0b00111100,
+  0b00011000
+};
+
+PROGMEM const uint8_t sprPunchLeft[4] = 
+{
+  0b00011000,
+  0b00111100,
+  0b00100100,
+  0b01000010
+};

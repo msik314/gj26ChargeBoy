@@ -30,6 +30,7 @@ enum
 #define PLAYER_DP_SPEED_H (0x0008)
 #define PLAYER_DP_SPEED_V (0x0010)
 #define PLAYER_DP_TIME (16)
+#define PLAYER_PUNCH_TIME (2)
 
 struct Character : Entity
 {
@@ -39,6 +40,7 @@ struct Character : Entity
   uint8_t cResetDown;
   uint8_t slide;
   uint8_t dp;
+  uint8_t punch;
 };
 
 void initCharacter(Character* c);

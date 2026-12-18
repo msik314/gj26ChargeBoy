@@ -21,8 +21,6 @@ void initCharacter(Character* c)
   c->exhausted = 1;
 }
 
-#define GROUND_HEIGHT (fx(112))
-
 void updateCharacter(Character* c)
 {
   // INPUT/STATE
@@ -74,7 +72,12 @@ void updateCharacter(Character* c)
     c->chargeDown = 0;
     c->cResetDown = 0;
   }
-  else if (c->grounded)
+  else if (!c->stunned && !c->dp && gAb.justPressed(B_BUTTON))
+  {
+    c->punch = PLAYER_PUNCH_TIME;
+  }
+
+  if (c->grounded)
   {
     if(gAb.justPressed(A_BUTTON))
     {
@@ -86,8 +89,12 @@ void updateCharacter(Character* c)
       c->slide = PLAYER_SLIDE_TIME;
     }
   }
+
+  if (c->punch > 0)
+  {
+    --c->punch;
+  }
   accel.y = gAb.anyPressed(A_BUTTON) ? mul(FXHALF, PLAYER_GRAVITY) : PLAYER_GRAVITY;
-  
 
   if (c->dp > 0)
   {
@@ -187,6 +194,18 @@ void drawCharacter(Character* c)
 {
   int16_t left = i(c->pos.x - gCam.x - PLAYER_HALF_SIZE + CAMERA_HALF_WIDTH_FX);
   int16_t top = i(c->pos.y - gCam.y - PLAYER_HALF_SIZE + CAMERA_HALF_HEIGHT_FX);
+
+  if (c->dp > 0)
+  {
+    gAb.drawBitmap(left, top - 4, sprDP, 8, 8, WHITE);
+  }
+
+  if (c->punch)
+  {
+    int16_t off = (c->facing == FACING_RIGHT) ? i(PLAYER_SIZE) : i(-PLAYER_HALF_SIZE); // Account for the width of the player and punch
+    gAb.drawBitmap(left + off, top, (c->facing == FACING_LEFT) ? sprPunchLeft : sprPunch, 4, 8, WHITE);
+  }
+
   if (c->slide > 0)
   {
     gAb.drawBitmap(left, top, (c->facing == FACING_LEFT) ? sprChSlideLeft : sprChSlide, 8, 8, WHITE);
