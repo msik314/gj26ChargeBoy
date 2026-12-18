@@ -9,4 +9,12 @@ extern Camera gCam;
 extern EntitySlot entityPool[ENTITY_MAX_COUNT];
 extern uint16_t entityAlive;
 extern Level gLevel;
+
 extern PROGMEM const uint8_t tileData[];
+extern PROGMEM const uint16_t tileColumnCount;
+
+extern PROGMEM const uint8_t spriteData[];
+extern PROGMEM const uint16_t spriteCount;
+
+extern PROGMEM const Vec2 playerSpawn;
+extern PROGMEM const Vec2 cameraSpawn;

@@ -1,5 +1,6 @@
 #include <Arduboy2.h>
 #include "globals.h"
+#include "fxmath.h"
 
 PROGMEM const uint8_t tileData[] =
 {
@@ -36,3 +37,15 @@ PROGMEM const uint8_t tileData[] =
   0x02, 0x00, 0x00, 0x80,
   0xaa, 0xaa, 0xaa, 0xaa,
 };
+PROGMEM const uint16_t tileColumnCount = sizeof(tileData) / 4;
+
+PROGMEM const uint8_t spriteData[] = 
+{
+  0x02, 0xc0, 0x03, 0xc0, 0x04,
+  0x02, 0xc0, 0x03, 0xc0, 0x03,
+};
+
+PROGMEM const uint16_t spriteCount = sizeof(spriteData) / 5;
+
+PROGMEM const Vec2 playerSpawn = {fx(64), fx(96)};
+PROGMEM const Vec2 cameraSpawn = { CAMERA_HALF_WIDTH_FX, CAMERA_HEIGHT_FX + CAMERA_HALF_HEIGHT_FX };

@@ -43,7 +43,7 @@ struct Character : Entity
   uint8_t punch;
 };
 
-void initCharacter(Character* c);
+void initCharacter(Character* c, Vec2 pos);
 void updateCharacter(Character* c);
 void drawCharacter(Character* c);
 

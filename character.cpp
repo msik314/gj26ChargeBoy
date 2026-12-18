@@ -5,10 +5,10 @@
 #include "bullet.h"
 #include "target.h"
 
-void initCharacter(Character* c)
+void initCharacter(Character* c, Vec2 pos)
 {
   c->type = TYPE_CHARACTER;
-  c->pos = (Vec2){ fx(64), fx(96) };
+  c->pos = pos;
   c->vel = (Vec2){ fx(), fx() };
   c->chargeBack = 0;
   c->chargeDown = 0;
@@ -79,7 +79,7 @@ void updateCharacter(Character* c)
     Fx16 off = (c->facing == FACING_RIGHT) ? PLAYER_HALF_SIZE : -PLAYER_HALF_SIZE;
     Vec2 center = {c->pos.x + off, c->pos.y};
     uint16_t e = entityAlive;
-    for (int i = 0; e; ++i)
+    for (int16_t i = 0; e; ++i)
     {
       if (e & 1)
       {

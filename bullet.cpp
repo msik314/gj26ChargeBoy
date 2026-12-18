@@ -36,7 +36,7 @@ void updateBullet(Bullet* b)
   }
 
   uint16_t e = entityAlive;
-  for (int i = 0; e; ++i)
+  for (int16_t i = 0; e; ++i)
   {
     if (e & 1)
     {
