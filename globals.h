@@ -9,6 +9,7 @@ extern Camera gCam;
 extern EntitySlot entityPool[ENTITY_MAX_COUNT];
 extern uint16_t entityAlive;
 extern Level gLevel;
+extern bool resetFlag;
 
 extern PROGMEM const uint8_t tileData[];
 extern PROGMEM const uint16_t tileColumnCount;

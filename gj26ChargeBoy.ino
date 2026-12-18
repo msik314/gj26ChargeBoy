@@ -14,7 +14,6 @@ Camera gCam;
 Level gLevel;
 bool resetFlag;
 
-
 void loadSprites()
 {
   uint16_t numSprites = pgm_read_word(&spriteCount);

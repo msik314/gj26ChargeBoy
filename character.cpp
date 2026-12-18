@@ -144,12 +144,15 @@ void updateCharacter(Character* c)
   c->vel.y = min(c->vel.y + accel.y, PLAYER_V_TERM);
   
   bool grounded = false;
+  bool reset = c->pos.y > fx((TILED_HEIGHT << 3) + 1);
   if (c->vel.y > FX0)
   {
     Tile t = levelGetTile(&gLevel, c->pos + (Vec2){-PLAYER_HALF_SIZE + FX1, PLAYER_HALF_SIZE});
     bool colliding = (t != GEO_AIR);
+    reset = reset || (t == GEO_SPIKE);
     t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE - FX1, PLAYER_HALF_SIZE});
     colliding = colliding || (t != GEO_AIR);
+    reset = reset || (t == GEO_SPIKE);
 
     if (colliding)
     {
@@ -162,6 +165,7 @@ void updateCharacter(Character* c)
   {
     Tile t = levelGetTile(&gLevel, c->pos + (Vec2){0, -PLAYER_HALF_SIZE}); // Lenient so the player can jump against right facing walls
     bool colliding = (t == GEO_BLOCK || t == GEO_SPIKE);
+    reset = reset || (t == GEO_SPIKE);
    
     if (colliding)
     {
@@ -174,8 +178,10 @@ void updateCharacter(Character* c)
   {
     Tile t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE, -PLAYER_HALF_SIZE + FX1});
     bool colliding = (t == GEO_BLOCK || t == GEO_SPIKE);
+    reset = reset || (t == GEO_SPIKE);
     t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE, PLAYER_HALF_SIZE - FX1});
     colliding = colliding || (t == GEO_BLOCK || t == GEO_SPIKE);
+    reset = reset || (t == GEO_SPIKE);
 
     if (colliding)
     {
@@ -187,8 +193,10 @@ void updateCharacter(Character* c)
   {
     Tile t = levelGetTile(&gLevel, c->pos + (Vec2){-PLAYER_HALF_SIZE, -PLAYER_HALF_SIZE + FX1});
     bool colliding = (t == GEO_BLOCK || t == GEO_SPIKE);
+    reset = reset || (t == GEO_SPIKE);
     t = levelGetTile(&gLevel, c->pos + (Vec2){-PLAYER_HALF_SIZE, PLAYER_HALF_SIZE - FX1});
     colliding = colliding || (t == GEO_BLOCK || t == GEO_SPIKE);
+    reset = reset || (t == GEO_SPIKE);
 
     if (colliding)
     {
@@ -197,7 +205,10 @@ void updateCharacter(Character* c)
     }
   }
 
-
+  if (reset) 
+  {
+    resetFlag = true;
+  }
 
   c->grounded = grounded;
   if (grounded)
