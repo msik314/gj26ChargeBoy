@@ -1,6 +1,7 @@
 #include "globals.h"
 #include "character.h"
 #include "chSprites.hpp"
+#include "level.h"
 
 void initCharacter(Character* c)
 {
@@ -23,11 +24,16 @@ void initCharacter(Character* c)
 void updateCharacter(Character* c)
 {
   // INPUT/STATE
-  int16_t inp = gAb.anyPressed(RIGHT_BUTTON) - gAb.anyPressed(LEFT_BUTTON);
-  bool downPressed = gAb.anyPressed(DOWN_BUTTON);
-  bool backPressed = inp && (inp < 0) != c->facing;
-  bool forwardPressed = inp && (inp < 0) == c->facing;
-  bool upPressed = gAb.anyPressed(UP_BUTTON);
+  int16_t inp = c->stunned ? 0 : gAb.anyPressed(RIGHT_BUTTON) - gAb.anyPressed(LEFT_BUTTON);
+  bool downPressed = !c->stunned && gAb.anyPressed(DOWN_BUTTON);
+  bool backPressed = !c->stunned && inp && (inp < 0) != c->facing;
+  bool forwardPressed = !c->stunned && inp && (inp < 0) == c->facing;
+  bool upPressed = !c->stunned && gAb.anyPressed(UP_BUTTON);
+
+  if (c->stunned > 0)
+  {
+    --c->stunned;
+  }
   
   if (downPressed)
   {
@@ -76,10 +82,8 @@ void updateCharacter(Character* c)
       c->slide = PLAYER_SLIDE_TIME;
     }
   }
-  else
-  {
-    accel.y = gAb.anyPressed(A_BUTTON) ? mul(FXHALF, PLAYER_GRAVITY) : PLAYER_GRAVITY;
-  }
+  accel.y = gAb.anyPressed(A_BUTTON) ? mul(FXHALF, PLAYER_GRAVITY) : PLAYER_GRAVITY;
+  
 
   if (c->dp > 0)
   {
@@ -111,13 +115,70 @@ void updateCharacter(Character* c)
   c->pos += c->vel + (FXHALF * accel);
   c->vel.x = clamp(c->vel.x + accel.x, -PLAYER_SPEED, PLAYER_SPEED);
   c->vel.y = min(c->vel.y + accel.y, PLAYER_V_TERM);
-  c->grounded = c->pos.y + PLAYER_HALF_SIZE >= GROUND_HEIGHT;
-  if (c->grounded)
+  
+  if (c->vel.x > FX0)
   {
-    c->pos.y = GROUND_HEIGHT - PLAYER_HALF_SIZE;
-    c->vel.y = FX0;
+    Tile t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE, -PLAYER_HALF_SIZE + FX1});
+    bool colliding = (t == GEO_BLOCK || t == GEO_SPIKE);
+    t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE, PLAYER_HALF_SIZE - FX1});
+    colliding = colliding || (t == GEO_BLOCK || t == GEO_SPIKE);
+
+    if (colliding)
+    {
+      c->pos.x = ((c->pos.x + PLAYER_HALF_SIZE) & ~(fx(8) - 1)) - PLAYER_HALF_SIZE;
+      c->vel.x = FX0;
+    }
+  }
+  else if (c->vel.x < FX0)
+  {
+    Tile t = levelGetTile(&gLevel, c->pos + (Vec2){-PLAYER_HALF_SIZE, -PLAYER_HALF_SIZE + FX1});
+    bool colliding = (t == GEO_BLOCK || t == GEO_SPIKE);
+    t = levelGetTile(&gLevel, c->pos + (Vec2){-PLAYER_HALF_SIZE, PLAYER_HALF_SIZE - FX1});
+    colliding = colliding || (t == GEO_BLOCK || t == GEO_SPIKE);
+
+    if (colliding)
+    {
+      c->pos.x = ((c->pos.x - PLAYER_HALF_SIZE + fx(7)) & ~(fx(8) - 1)) + PLAYER_HALF_SIZE;
+      c->vel.x = FX0;
+    }
+  }
+
+  bool grounded = false;
+  if (c->vel.y > FX0)
+  {
+    Tile t = levelGetTile(&gLevel, c->pos + (Vec2){-PLAYER_HALF_SIZE + FX1, PLAYER_HALF_SIZE});
+    bool colliding = (t != GEO_AIR);
+    t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE - FX1, PLAYER_HALF_SIZE});
+    colliding = colliding || (t != GEO_AIR);
+
+    if (colliding)
+    {
+      c->pos.y = ((c->pos.y + PLAYER_HALF_SIZE) & ~(fx(8) - 1)) - PLAYER_HALF_SIZE;
+      c->vel.y = FX0;
+      grounded = true;
+    }
+  }
+  else if (c->vel.y < FX0)
+  {
+    Tile t = levelGetTile(&gLevel, c->pos + (Vec2){-PLAYER_HALF_SIZE + FX1, -PLAYER_HALF_SIZE});
+    bool colliding = (t == GEO_BLOCK || t == GEO_SPIKE);
+    t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE + FX1, -PLAYER_HALF_SIZE});
+    colliding = colliding || (t == GEO_BLOCK || t == GEO_SPIKE);
+
+    if (colliding)
+    {
+      c->pos.y = ((c->pos.y - PLAYER_HALF_SIZE + fx(7)) & ~(fx(8) - 1)) + PLAYER_HALF_SIZE;
+      c->vel.y = FX0;
+    }
+  }
+
+  c->grounded = grounded;
+  if (grounded)
+  {
     c->exhausted = 0;
   }
+  gAb.print("    ");
+  gAb.print(grounded);
 }
 
 void drawCharacter(Character* c)

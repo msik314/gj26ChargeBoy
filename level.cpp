@@ -18,9 +18,14 @@ static inline constexpr _clamp(int16_t x, int16_t low, int16_t high) { return mi
 
 Tile levelGetTile(const Level* level, int16_t column, uint16_t row)
 {
-  column = _clamp(column, 0, level->numColumns - 1);
+  column = _clamp(column, level->firstColumn, level->numColumns - 1);
   row = _clamp(row, 0, TILED_HEIGHT - 1);
-  return (Tile)((pgm_read_byte(level->data + _index(column, row)) >> _shift(row)) & 0x3); 
+  return (Tile)((pgm_read_byte(level->data + _index(column - level->firstColumn, row)) >> _shift(row)) & 0x3); 
+}
+
+Tile levelGetTile(const Level* level, Vec2 pos)
+{
+  return  levelGetTile(level, i(pos.x) >> 3, i(pos.y) >> 3);
 }
 
 void drawLevel(const Level* level)

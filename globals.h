@@ -8,4 +8,5 @@ extern Arduboy2 gAb;
 extern Camera gCam;
 extern EntitySlot entityPool[ENTITY_MAX_COUNT];
 extern uint16_t entityAlive;
+extern Level gLevel;
 extern PROGMEM const uint8_t tileData[];

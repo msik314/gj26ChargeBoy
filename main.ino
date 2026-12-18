@@ -10,7 +10,7 @@
 Arduboy2 gAb;
 Character player;
 Camera gCam;
-Level level;
+Level gLevel;
 
 void setup() {
   gAb.begin();
@@ -18,8 +18,9 @@ void setup() {
   initCharacter(&player);
   gCam = (Camera) { CAMERA_HALF_WIDTH_FX, CAMERA_HEIGHT_FX + CAMERA_HALF_HEIGHT_FX };
   entityAlive = 0;
-  level.data = tileData;
-  level.numColumns = 32;
+  gLevel.data = tileData;
+  gLevel.numColumns = 32;
+  gLevel.firstColumn = 0;
 }
 
 void loop() {
@@ -31,7 +32,7 @@ void loop() {
 
   updateCamera(&gCam, &player);
   
-  drawLevel(&level);
+  drawLevel(&gLevel);
   drawCharacter(&player);
 
   FX::display(CLEAR_BUFFER);

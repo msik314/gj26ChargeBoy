@@ -20,11 +20,13 @@ struct Level
 {
   uint8_t* data;
   uint16_t numColumns;
+  int16_t firstColumn;
   Vec2 playerSpawn;
   Vec2 cameraSpawn;
 };
 
 Tile levelGetTile(const Level* level, int16_t column, uint16_t row);
+Tile levelGetTile(const Level* level, Vec2 pos);
 void drawLevel(const Level* level);
 
 #endif
