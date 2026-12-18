@@ -119,6 +119,20 @@ void updateCharacter(Character* c)
     --(c->dp);
     c->slide = 0;
     c->exhausted = 1;
+
+    uint16_t e = entityAlive;
+    for (int16_t i = 0; e; ++i)
+    {
+      if (e & 1)
+      {
+        Entity* ent = (Entity*)&entityPool[i];
+        if (ent->type == TYPE_TARGET)
+        {
+          targetTest((Target*)ent, c->pos, (Vec2){PLAYER_HALF_SIZE, PLAYER_HALF_SIZE});
+        }
+      }
+      e >>= 1;
+    }
   }
   else if (c->slide > 0)
   {
