@@ -13,6 +13,7 @@ struct Entity
   uint8_t facing:1;
   uint8_t grounded:1;
   uint8_t exhausted:1;
+  uint8_t stunned;
 };
 
 struct EntitySlot : Entity
