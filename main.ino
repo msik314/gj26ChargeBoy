@@ -1,10 +1,12 @@
 #include <Arduboy2.h>
+#include <ArduboyFX.h>
 #include "globals.h"
 #include "fxmath.h"
 #include "entity.h"
 #include "character.h"
 #include "camera.h"
 #include "bgSprites.h"
+#include "level.h"
 
 Arduboy2 gAb;
 Character player;
@@ -43,5 +45,5 @@ void loop() {
     }
   }
 
-  gAb.display(CLEAR_BUFFER);
+  FX::display(CLEAR_BUFFER);
 }
