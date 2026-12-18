@@ -18,7 +18,6 @@ static inline int16_t fls(uint16_t x)
 Entity* entityAlloc()
 {
   int16_t freeSlot = fls(~entityAlive);
-  Serial.println(freeSlot);
   if (freeSlot >= 0)
   {
     entityAlive |= (1 << freeSlot);

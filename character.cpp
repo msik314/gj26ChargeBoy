@@ -3,6 +3,7 @@
 #include "chSprites.hpp"
 #include "level.h"
 #include "bullet.h"
+#include "target.h"
 
 void initCharacter(Character* c)
 {
@@ -72,9 +73,24 @@ void updateCharacter(Character* c)
     c->chargeDown = 0;
     c->cResetDown = 0;
   }
-  else if (!c->stunned && !c->dp && gAb.justPressed(B_BUTTON))
+  else if (!c->stunned && !c->dp && !downPressed && gAb.justPressed(B_BUTTON))
   {
     c->punch = PLAYER_PUNCH_TIME;
+    Fx16 off = (c->facing == FACING_RIGHT) ? PLAYER_HALF_SIZE : -PLAYER_HALF_SIZE;
+    Vec2 center = {c->pos.x + off, c->pos.y};
+    uint16_t e = entityAlive;
+    for (int i = 0; e; ++i)
+    {
+      if (e & 1)
+      {
+        Entity* ent = (Entity*)&entityPool[i];
+        if (ent->type == TYPE_TARGET)
+        {
+          targetTest((Target*)ent, center, (Vec2){PLAYER_HALF_SIZE, PLAYER_HALF_SIZE});
+        }
+      }
+      e >>= 1;
+    }
   }
 
   if (c->grounded)
@@ -127,6 +143,33 @@ void updateCharacter(Character* c)
   c->vel.x = clamp(c->vel.x + accel.x, -PLAYER_SPEED, PLAYER_SPEED);
   c->vel.y = min(c->vel.y + accel.y, PLAYER_V_TERM);
   
+  bool grounded = false;
+  if (c->vel.y > FX0)
+  {
+    Tile t = levelGetTile(&gLevel, c->pos + (Vec2){-PLAYER_HALF_SIZE + FX1, PLAYER_HALF_SIZE});
+    bool colliding = (t != GEO_AIR);
+    t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE - FX1, PLAYER_HALF_SIZE});
+    colliding = colliding || (t != GEO_AIR);
+
+    if (colliding)
+    {
+      c->pos.y = ((c->pos.y + PLAYER_HALF_SIZE) & ~(fx(8) - 1)) - PLAYER_HALF_SIZE;
+      c->vel.y = FX0;
+      grounded = true;
+    }
+  }
+  else if (c->vel.y < FX0)
+  {
+    Tile t = levelGetTile(&gLevel, c->pos + (Vec2){0, -PLAYER_HALF_SIZE}); // Lenient so the player can jump against right facing walls
+    bool colliding = (t == GEO_BLOCK || t == GEO_SPIKE);
+   
+    if (colliding)
+    {
+      c->pos.y = ((c->pos.y - PLAYER_HALF_SIZE + fx(7)) & ~(fx(8) - 1)) + PLAYER_HALF_SIZE;
+      c->vel.y = FX0;
+    }
+  }
+
   if (c->vel.x > FX0)
   {
     Tile t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE, -PLAYER_HALF_SIZE + FX1});
@@ -154,34 +197,7 @@ void updateCharacter(Character* c)
     }
   }
 
-  bool grounded = false;
-  if (c->vel.y > FX0)
-  {
-    Tile t = levelGetTile(&gLevel, c->pos + (Vec2){-PLAYER_HALF_SIZE + FX1, PLAYER_HALF_SIZE});
-    bool colliding = (t != GEO_AIR);
-    t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE - FX1, PLAYER_HALF_SIZE});
-    colliding = colliding || (t != GEO_AIR);
 
-    if (colliding)
-    {
-      c->pos.y = ((c->pos.y + PLAYER_HALF_SIZE) & ~(fx(8) - 1)) - PLAYER_HALF_SIZE;
-      c->vel.y = FX0;
-      grounded = true;
-    }
-  }
-  else if (c->vel.y < FX0)
-  {
-    Tile t = levelGetTile(&gLevel, c->pos + (Vec2){-PLAYER_HALF_SIZE + FX1, -PLAYER_HALF_SIZE});
-    bool colliding = (t == GEO_BLOCK || t == GEO_SPIKE);
-    t = levelGetTile(&gLevel, c->pos + (Vec2){PLAYER_HALF_SIZE + FX1, -PLAYER_HALF_SIZE});
-    colliding = colliding || (t == GEO_BLOCK || t == GEO_SPIKE);
-
-    if (colliding)
-    {
-      c->pos.y = ((c->pos.y - PLAYER_HALF_SIZE + fx(7)) & ~(fx(8) - 1)) + PLAYER_HALF_SIZE;
-      c->vel.y = FX0;
-    }
-  }
 
   c->grounded = grounded;
   if (grounded)

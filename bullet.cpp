@@ -2,6 +2,8 @@
 #include "globals.h"
 #include <Arduboy2.h>
 
+#include "target.h"
+
 void createBullet(Vec2 pos, bool faceLeft)
 {
   Bullet* b = (Bullet*)entityAlloc();
@@ -32,7 +34,21 @@ void updateBullet(Bullet* b)
     entityKill((Entity*)b);
     return;
   }
-  
+
+  uint16_t e = entityAlive;
+  for (int i = 0; e; ++i)
+  {
+    if (e & 1)
+    {
+      Entity* ent = (Entity*)&entityPool[i];
+      if (ent->type == TYPE_TARGET)
+      {
+        targetTest((Target*)ent, b->pos);
+      }
+    }
+    e >>= 1;
+  }
+
   b->pos.x += b->facing ? -BULLET_SPEED : BULLET_SPEED;
 }
 
